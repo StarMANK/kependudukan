@@ -50,6 +50,9 @@ next-env.d.ts
 /data/DATA PENDUDUK DESA MASARAN.xlsx
 /data/logbooks/
 
+# surat keterangan templates/documents folder (not tracked)
+/SURAT KETERANGAN 2027/
+
 # legacy Python app (source of the port, kept for reference)
 __pycache__/
 *.pyc
