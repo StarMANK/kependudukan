@@ -40,8 +40,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# runtime data (seeded into the Docker image; live data lives in a volume)
-/data
+# runtime data — seed files are tracked so a fresh clone builds a working
+# image; the live db, generated docs, and backups are volume/output only.
+/data/desa_masaran.db
+/data/generated/
+/data/backups/
 
 # legacy Python app (source of the port, kept for reference)
 __pycache__/
