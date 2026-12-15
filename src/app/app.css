@@ -83,6 +83,8 @@ body {
 }
 
 .sidebar-foot { margin-top: auto; padding: 14px 16px 18px; border-top: 1px solid rgba(232, 237, 242, .14); }
+.sidebar-foot .btn-ghost { color: #c8d3dc; border-color: rgba(232, 237, 242, .25); }
+.sidebar-foot .btn-ghost:hover { background: rgba(232, 237, 242, .08); color: var(--surface); }
 .sync-state { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
 .sync-state .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .sync-state.ok .dot { background: #6fbf7f; }
@@ -342,6 +344,14 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
 .table tr:last-child td { border-bottom: 0; }
 .table .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
 .table-wrap { overflow-x: auto; }
+/* tables whose cells wrap freely (activity log) — fixed layout keeps them in the wrapper */
+.table-wrap-fixed .table { table-layout: fixed; }
+/* compact controls inside table action cells */
+.table td input:not([type="hidden"]), .table td select {
+  display: inline-block; width: auto; min-height: 32px;
+  font-size: 13px; padding: 4px 8px; margin: 0 4px 0 0;
+  vertical-align: middle;
+}
 
 .badge {
   display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
@@ -565,6 +575,11 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
   .table tbody td.card-head::before { content: none; }
   .table tbody td[data-label="Tanggal"] { font-size: 13px; color: var(--muted); }
   .table tbody td[data-label="Tanggal"]::before { content: none; }
+  /* activity log: wrap the full timestamp instead of forcing table width */
+  .table tbody td[data-label="Waktu"] { font-size: 13px; color: var(--muted); }
+  .table tbody td[data-label="Waktu"].mono {
+    white-space: normal; overflow-wrap: anywhere; min-width: 0;
+  }
   /* mobile: No. + RT merge into the date line; desktop keeps all 6 columns */
   .table tbody td.cell-no, .table tbody td.cell-rt { display: none; }
   .table tbody td[data-label="NIK"] { font-size: 13px; color: var(--muted); }
@@ -577,6 +592,13 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
   }
   .table tbody td[data-label="Dokumen"]::before, .table tbody td[data-label="Aksi"]::before { content: none; }
   .table tbody td[data-label="Dokumen"] .muted { font-size: 13px; }
+  /* users table: action controls stack full-width, thumb-reachable */
+  .table tbody td[data-label="Aksi"] .inline-form { display: block; width: 100%; }
+  .table tbody td[data-label="Aksi"] .inline-form .btn { width: 100%; text-align: center; }
+  .table tbody td[data-label="Aksi"] .inline-form input:not([type="hidden"]),
+  .table tbody td[data-label="Aksi"] .inline-form select {
+    display: block; width: 100%; margin: 0 0 6px;
+  }
 
   /* toolbar: full-width controls, stacked groups */
   .toolbar { gap: 10px; }

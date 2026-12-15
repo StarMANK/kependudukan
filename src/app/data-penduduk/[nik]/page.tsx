@@ -91,6 +91,7 @@ function SaveForm({ nik, resident }: { nik: string; resident: db.ResidentRow }) 
       }
     }
     db.updateResident(nik, upd);
+    db.addActivity(user, "edit-resident", `Edit data — ${nik}`);
     let warning: string | null = null;
     if (cells.length) {
       const ok = await tryWriteCells(cells);

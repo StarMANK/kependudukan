@@ -37,9 +37,9 @@ Derived from the product's materials, not a tech palette:
 
 Secondary hues (hover/pending tints, sync dots) are tints of the tokens
 above: `#1d4066` (primary hover), `#eef2f6` / `#eef3f7` / `#c4d2de`
-(surface tints), `#6fbf7f` / `#7fc98d` (success tints), `#e0a83c` (warning
-tint), `#9fb0bf` (sidebar muted), `#fdf6e8` (pending wash), `#e8edf2`
-(sidebar fg).
+(surface tints), `#6fbf7f` / `#7fc98d` (success tint), `#e0a83c` (warning
+tint), `#9fb0bf` (sidebar muted), `#c8d3dc` (sidebar ghost-button text),
+`#fdf6e8` (pending wash), `#e8edf2` (sidebar fg).
 
 ## Type
 

@@ -9,8 +9,13 @@ function secret(): string {
   return process.env.SESSION_SECRET ?? "dev-secret";
 }
 
-function hashPassword(password: string, salt: string): string {
+export function hashPassword(password: string, salt: string): string {
   return crypto.scryptSync(password, salt, 64).toString("hex");
+}
+
+export function makePasswordHash(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  return `scrypt:${salt}:${hashPassword(password, salt)}`;
 }
 
 export function seedAdmin(): void {
@@ -20,8 +25,8 @@ export function seedAdmin(): void {
   const password = process.env.ADMIN_PASSWORD ?? "desa";
   const salt = crypto.randomBytes(16).toString("hex");
   d.prepare(
-    "INSERT INTO users (username, password_hash, created_at) VALUES (?,?,?)"
-  ).run("admin", `scrypt:${salt}:${hashPassword(password, salt)}`, db.now());
+    "INSERT INTO users (username, password_hash, role, created_at) VALUES (?,?,?,?)"
+  ).run("admin", `scrypt:${salt}:${hashPassword(password, salt)}`, "admin", db.now());
 }
 
 export function verifyUser(username: string, password: string): boolean {
@@ -61,4 +66,9 @@ export async function requireUser(): Promise<string | null> {
   const payload = `${username}|${expires}`;
   if (sign(payload) !== sig) return null;
   return username;
+}
+
+export async function requireAdmin(): Promise<string | null> {
+  const u = await requireUser();
+  return u === "admin" ? u : null;
 }

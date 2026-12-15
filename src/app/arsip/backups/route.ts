@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import * as db from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 import { dumpSql } from "@/lib/backup";
 import { enc } from "@/lib/pipeline";
 
@@ -7,6 +9,8 @@ export const dynamic = "force-dynamic";
 export async function POST() {
   try {
     const sql = dumpSql();
+    const user = await requireUser();
+    db.addActivity(user ?? "?", "backup", "Backup database");
     const today = new Date().toISOString().slice(0, 10);
     return new NextResponse(sql, {
       status: 200,

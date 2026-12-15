@@ -5,7 +5,7 @@ export function ConfirmForm({
   message,
   children,
 }: {
-  action: string;
+  action: string | ((formData: FormData) => Promise<void>);
   message: string;
   children: React.ReactNode;
 }) {

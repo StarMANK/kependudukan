@@ -129,7 +129,7 @@ function FormAction({
     const resident = nik ? db.residentByNik(nik) : undefined;
     let result;
     try {
-      result = await runPipeline(kategori, data, tanggal, resident, action === "print");
+      result = await runPipeline(kategori, data, tanggal, resident, action === "print", user);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       redirect(

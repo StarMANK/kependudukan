@@ -53,7 +53,7 @@ type PipelineResult = {
 
 // ---------------------------------------------------------------- pipeline
 
-async function submitDatang(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined): Promise<PipelineResult> {
+async function submitDatang(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined, username: string): Promise<PipelineResult> {
   if (!data["nik"]) return { message: "NIK wajib diisi untuk data datang." };
   const payload: Record<string, unknown> = {
     no_kk: data["no_kk"] ?? "", nama: data["nama"] ?? "",
@@ -79,6 +79,7 @@ async function submitDatang(data: Record<string, string>, tanggal: string, resid
     const subId = db.insertSubmission("datang", tanggal, payload["nik"] as string, payload);
     const ok = await ex.tryWrite("master", "upsert_resident", { nik: payload["nik"], data: upd });
     db.addAudit(payload["nik"] as string, "datang-update", "", "update", subId);
+    db.addActivity(username, "datang-submit", `Datang — ${payload["nama"]} (NIK ${payload["nik"]})`);
     if (!ok) return { message, warning: "Excel sedang terkunci — masuk antrean sync." };
     return { message };
   }
@@ -98,6 +99,7 @@ async function submitDatang(data: Record<string, string>, tanggal: string, resid
     const subId = db.insertSubmission("datang", tanggal, payload["nik"] as string, payload);
     const ok = await ex.tryWrite("master", "upsert_resident", { nik: payload["nik"], data: upd });
     db.addAudit(payload["nik"] as string, "datang-update", "", "update", subId);
+    db.addActivity(username, "datang-submit", `Datang — ${payload["nama"]} (NIK ${payload["nik"]})`);
     if (!ok) return { message, warning: "Excel sedang terkunci — masuk antrean sync." };
     return { message };
   }
@@ -106,11 +108,12 @@ async function submitDatang(data: Record<string, string>, tanggal: string, resid
   const ok2 = await ex.tryWrite("datang", "append", {
     row: [tanggal, payload["no_kk"], payload["nik"], payload["alamat"]],
   });
+  db.addActivity(username, "datang-submit", `Datang — ${payload["nama"]} (NIK ${payload["nik"]})`);
   const warning = !(ok1 && ok2) ? "Excel sedang terkunci — masuk antrean sync." : null;
   return { message, warning };
 }
 
-async function submitPindah(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined): Promise<PipelineResult> {
+async function submitPindah(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined, username: string): Promise<PipelineResult> {
   if (!data["nik"]) return { message: "NIK wajib diisi untuk data pindah." };
   let res: db.ResidentRow | undefined = resident;
   if (!res) {
@@ -143,6 +146,7 @@ async function submitPindah(data: Record<string, string>, tanggal: string, resid
     tandai_pindah: Boolean(data["tandai_pindah"]),
   };
   const subId = db.insertSubmission("pindah", tanggal, payload["nik"] as string, payload);
+  db.addActivity(username, "pindah-submit", `Pindah — ${payload["nama"]} (NIK ${payload["nik"]})`);
   const message = "Data pindah tersimpan.";
   let warning: string | null = null;
   const ok2 = await ex.tryWrite("pindah", "append", {
@@ -168,7 +172,7 @@ async function submitPindah(data: Record<string, string>, tanggal: string, resid
   return { message, warning, doc: fname };
 }
 
-async function submitPerubahan(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined): Promise<PipelineResult> {
+async function submitPerubahan(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined, username: string): Promise<PipelineResult> {
   if (!data["nik"]) return { message: "NIK wajib diisi untuk perubahan data." };
   const fields: [string, string][] = [
     ["pendidikan", data["pendidikan_menjadi"] ?? ""],
@@ -206,6 +210,10 @@ async function submitPerubahan(data: Record<string, string>, tanggal: string, re
       }
     }
   }
+  db.addActivity(
+    username, "perubahan-submit",
+    `Perubahan data — ${data["nik"]}${changed.length ? ` (${changed.join(", ")})` : ""}`
+  );
   let warning: string | null = null;
   if (cells.length) {
     const ok = await ex.tryWriteCells(cells);
@@ -220,7 +228,7 @@ async function submitPerubahan(data: Record<string, string>, tanggal: string, re
   return { message, warning, doc: fname };
 }
 
-async function submitSuk(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined, print: boolean): Promise<PipelineResult> {
+async function submitSuk(data: Record<string, string>, tanggal: string, resident: db.ResidentRow | undefined, print: boolean, username: string): Promise<PipelineResult> {
   const nik = data["nik"] ?? "";
   if (!nik) return { message: "NIK wajib diisi untuk surat keterangan." };
   let res: db.ResidentRow | undefined = resident;
@@ -242,6 +250,7 @@ async function submitSuk(data: Record<string, string>, tanggal: string, resident
     keterangan_lain: data["keterangan_lain"] ?? "",
   };
   const subId = db.insertSubmission("suk", tanggal, nik, payload);
+  db.addActivity(username, "suk-submit", `Surat keterangan — ${payload["nama"]} (NIK ${payload["nik"]})`);
   const message = "Surat Keterangan tersimpan.";
   let warning: string | null = null;
   const ok = await ex.tryWrite("suk", "append", {
@@ -261,10 +270,11 @@ export async function runPipeline(
   data: Record<string, string>,
   tanggal: string,
   resident: db.ResidentRow | undefined,
-  print: boolean
+  print: boolean,
+  username: string
 ): Promise<PipelineResult> {
-  if (kategori === "datang") return await submitDatang(data, tanggal, resident);
-  if (kategori === "pindah") return await submitPindah(data, tanggal, resident);
-  if (kategori === "perubahan_data") return await submitPerubahan(data, tanggal, resident);
-  return await submitSuk(data, tanggal, resident, print);
+  if (kategori === "datang") return await submitDatang(data, tanggal, resident, username);
+  if (kategori === "pindah") return await submitPindah(data, tanggal, resident, username);
+  if (kategori === "perubahan_data") return await submitPerubahan(data, tanggal, resident, username);
+  return await submitSuk(data, tanggal, resident, print, username);
 }

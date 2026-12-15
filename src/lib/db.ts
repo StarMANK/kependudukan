@@ -83,7 +83,16 @@ CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY,
     username      TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'staff',
     created_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS activity (
+    id         INTEGER PRIMARY KEY,
+    username   TEXT NOT NULL,
+    action     TEXT NOT NULL,
+    detail     TEXT,
+    created_at TEXT NOT NULL
 );
 `;
 
@@ -111,6 +120,13 @@ export function db(): DB {
     _db.pragma("journal_mode = WAL");
     _db.pragma("foreign_keys = ON");
     _db.exec(SCHEMA);
+    // Idempotent migration: existing users tables predate the role column.
+    const cols = _db.prepare("PRAGMA table_info(users)").all() as { name: string }[];
+    if (!cols.some((c) => c["name"] === "role")) {
+      _db.prepare("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'staff'").run();
+    }
+    // The pre-existing seeded admin row predates roles; keep it an admin.
+    _db.prepare("UPDATE users SET role='admin' WHERE username='admin' AND role='staff'").run();
   }
   return _db;
 }
@@ -354,6 +370,55 @@ export function markQueueDone(qid: number): void {
 
 export function markQueueError(qid: number, error: string): void {
   db().prepare("UPDATE excel_sync_queue SET status='pending', error=? WHERE id=?").run(error, qid);
+}
+
+// ---------------------------------------------------------------- users
+
+export function listUsers(): Row[] {
+  return db().prepare(
+    "SELECT id, username, role, created_at FROM users ORDER BY username"
+  ).all() as Row[];
+}
+
+export function userByUsername(username: string): Row | undefined {
+  return db().prepare("SELECT * FROM users WHERE username=?").get(username) as Row | undefined;
+}
+
+export function insertUser(username: string, passwordHash: string, role: string): number {
+  const cur = db().prepare(
+    "INSERT INTO users (username, password_hash, role, created_at) VALUES (?,?,?,?)"
+  ).run(username, passwordHash, role, now());
+  return Number(cur.lastInsertRowid);
+}
+
+export function updateUserPassword(id: number, passwordHash: string): void {
+  db().prepare("UPDATE users SET password_hash=? WHERE id=?").run(passwordHash, id);
+}
+
+export function updateUserRole(id: number, role: string): void {
+  db().prepare("UPDATE users SET role=? WHERE id=?").run(role, id);
+}
+
+export function deleteUser(id: number): void {
+  db().prepare("DELETE FROM users WHERE id=?").run(id);
+}
+
+export function countUsers(): number {
+  return countOf("SELECT COUNT(*) AS n FROM users");
+}
+
+// ---------------------------------------------------------------- activity
+
+export function addActivity(username: string, action: string, detail: string): void {
+  db().prepare(
+    "INSERT INTO activity (username, action, detail, created_at) VALUES (?,?,?,?)"
+  ).run(username, action, detail, now());
+}
+
+export function listActivity(limit = 100): Row[] {
+  return db().prepare(
+    "SELECT * FROM activity ORDER BY id DESC LIMIT ?"
+  ).all(limit) as Row[];
 }
 
 // ---------------------------------------------------------------- counts

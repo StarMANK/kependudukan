@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
+import * as db from "@/lib/db";
 import * as ex from "@/lib/excel";
+import { requireUser } from "@/lib/auth";
 import { enc } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
 export async function POST() {
+  const user = await requireUser();
   const summary = await ex.importMaster(true);
+  db.addActivity(user ?? "?", "reimport", `Re-import master — ${summary["imported"]} penduduk`);
   const msg = `Re-import selesai: ${summary["imported"]} penduduk dimuat, ` +
     `${summary["duplicated"]} duplikat dilewati, ${summary["skipped"]} baris kosong.`;
   return NextResponse.redirect(

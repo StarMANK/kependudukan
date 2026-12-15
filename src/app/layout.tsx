@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { requireUser } from "@/lib/auth";
 import * as db from "@/lib/db";
 import * as ex from "@/lib/excel";
+import { LogoutButton } from "./logout-button";
 import "./app.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ const NAV = [
   { key: "kependudukan", href: "/kependudukan", label: "Kependudukan" },
   { key: "arsip", href: "/arsip", label: "Arsip" },
   { key: "data", href: "/data-penduduk", label: "Data Penduduk" },
+  { key: "pengguna", href: "/pengguna", label: "Pengguna" },
 ];
 
 const FORM_SLUGS = ["pindah", "perubahan-data", "datang", "surat-keterangan-umum", "surat-keterangan"];
@@ -51,6 +53,7 @@ function activeFromPath(pathname: string): string {
   if (pathname.startsWith("/kependudukan")) return "kependudukan";
   if (pathname.startsWith("/arsip")) return "arsip";
   if (pathname.startsWith("/data-penduduk")) return "data";
+  if (pathname.startsWith("/pengguna")) return "pengguna";
   return "";
 }
 
@@ -74,7 +77,7 @@ export default async function RootLayout({
   const pathname = h.get("x-pathname") ?? "";
   const active = activeFromPath(pathname);
   return (
-    <Shell pending={pending} active={active} noMaster={noMaster}>
+    <Shell pending={pending} active={active} noMaster={noMaster} isAdmin={user === "admin"}>
       {children}
     </Shell>
   );
@@ -117,13 +120,16 @@ function Shell({
   pending,
   active,
   noMaster,
+  isAdmin,
 }: {
   children: React.ReactNode;
   pending: number;
   active: string;
   noMaster: boolean;
+  isAdmin: boolean;
 }) {
   const act = active;
+  const nav = NAV.filter(({ key }) => key !== "pengguna" || isAdmin);
   return (
     <html lang="id">
       <head>
@@ -146,7 +152,7 @@ function Shell({
               </div>
             </div>
             <nav id="main-nav">
-              {NAV.map(({ key, href, label }) => (
+              {nav.map(({ key, href, label }) => (
                 <Link
                   key={key}
                   href={href}
@@ -171,6 +177,7 @@ function Shell({
               ) : (
                 <div className="sync-state ok"><span className="dot" aria-hidden="true" /> Excel tersinkron</div>
               )}
+              <LogoutButton />
               <p className="colophon">Internal · @desa_masaran_sragen</p>
             </div>
           </aside>
@@ -178,7 +185,7 @@ function Shell({
             {children}
           </main>
           <nav className="tabbar" aria-label="Navigasi utama">
-            {NAV.map(({ key, href, label }) => (
+            {nav.map(({ key, href, label }) => (
               <Link
                 key={key}
                 href={href}
