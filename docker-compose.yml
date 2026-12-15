@@ -5,6 +5,7 @@ services:
     environment:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-desa}
       - SESSION_SECRET=${SESSION_SECRET:-change-me}
+      - BASE_URL=${BASE_URL:-http://localhost:8000}
     volumes:
       - kependudukan-data:/app/data
     restart: unless-stopped

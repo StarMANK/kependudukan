@@ -32,7 +32,13 @@ export function origin(req: { headers: Headers; url: string; nextUrl?: { host?: 
   const fwdProto = req.headers.get("x-forwarded-proto");
   if (fwdHost) return `${fwdProto ?? "https"}://${fwdHost}`;
   const host = req.headers.get("host") ?? req.nextUrl?.host;
-  if (host) return `${req.url.startsWith("https") ? "https" : "http"}://${host}`;
+  if (host && !/^0\.0\.0\.0$/.test(host.split(":")[0])) {
+    return `${req.url.startsWith("https") ? "https" : "http"}://${host}`;
+  }
+  // HOSTNAME=0.0.0.0 (container bind address) leaks into req.url; fall
+  // back to the public URL if one is configured, else localhost.
+  const base = process.env.BASE_URL;
+  if (base) return base.replace(/\/$/, "");
   return "http://localhost:8000";
 }
 
