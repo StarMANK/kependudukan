@@ -18,6 +18,7 @@ FastAPI app (`SURAT KETERANGAN 2027/KEPENDUDUKAN/KEPENDUDUKAN/`).
 | Perubahan data: field edits, audit-logged | ported from Python app |
 | Surat keterangan umum: letter with number `500.6.51/<ordinal>/<MM>.<YYYY>` | ported from Python app |
 | SQLite is source of truth; master xlsx mirrored with `.bak` before every write | ported from Python app |
+| Resident data is restricted: master xlsx + logbooks are NOT in the repo/image; the db comes into existence only after the operator copies the master Excel into `data/` and clicks Re-import master | user decision |
 | Sync queue + retry when the xlsx is locked/open | ported from Python app |
 | Login required for every visitor (welcome page when logged out) | user decision |
 | Automatic full backups every 2 days into a named volume | user decision |

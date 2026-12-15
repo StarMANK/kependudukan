@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import * as db from "@/lib/db";
+import * as ex from "@/lib/excel";
 import { Flash } from "./layout";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function HomePage({
   const user = await requireUser();
   if (!user) redirect("/login");
   const sp = await searchParams;
+  const noMaster = ex.masterMissing();
   const counts = db.counts();
   const pending = Number(counts["pending_sync"] ?? 0);
   const subTotal =
@@ -28,6 +30,15 @@ export default async function HomePage({
         <p className="lede">Satu pintu untuk data datang, pindah, perubahan elemen, dan
           surat keterangan — SQLite di depan, Excel master di belakang.</p>
       </header>
+
+      {noMaster && (
+        <div className="banner-pending" role="status">
+          <strong>Master Excel belum diimpor.</strong>{" "}
+          Salin <code>DATA PENDUDUK DESA MASARAN.xlsx</code> ke folder <code>data/</code>,
+          lalu buka <Link href="/data-penduduk">Data Penduduk</Link> dan klik
+          <strong> Re-import master</strong>. Semua halaman lain menunggu import ini.
+        </div>
+      )}
 
       <section className="pipeline" aria-labelledby="pipeline-title">
         <h2 id="pipeline-title">Alur Data</h2>

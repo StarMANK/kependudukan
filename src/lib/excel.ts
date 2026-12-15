@@ -16,7 +16,27 @@ const LOGBOOKS: Record<string, string> = {
   suk: path.join(DATA_DIR, "logbooks", "SURAT KETERANGAN UMUM.xlsx"),
 };
 
+// Logbook title + header layout, matching the original office files.
+const LOGBOOK_HEADER_ROW = 5;
+const LOGBOOK_TITLES: Record<string, [string, string, string]> = {
+  datang: ["DAFTAR PENDUDUK DATANG", "DESA MASARAN", "TAHUN 2027"],
+  pindah: ["DAFTAR PENDUDUK PINDAH", "DESA MASARAN", "TAHUN 2027"],
+  suk: ["DAFTAR REKAP SURAT KETERANGAN UMUM", "DESA MASARAN", "TAHUN 2027"],
+};
+const LOGBOOK_HEADERS: Record<string, string[]> = {
+  // Column order matches the row payloads the pipeline appends (main.py parity):
+  // datang/pindah = [tanggal, no_kk, nik, alamat], suk = [tanggal, nik, nama, rt/rw, keperluan].
+  datang: ["NO", "TANGGAL", "NOMOR KK", "NIK", "ALAMAT"],
+  pindah: ["NO", "TANGGAL", "NOMOR KK", "NIK", "ALAMAT PINDAH"],
+  suk: ["NO", "TANGGAL", "NIK", "NAMA", "RT/RW", "KEPERLUAN"],
+};
+
 const HEADER_ROW = 5;
+
+// True when the master xlsx has not been imported yet (fresh install).
+export function masterMissing(): boolean {
+  return !fs.existsSync(MASTER_PATH);
+}
 
 const MASTER_COLS = [
   "timestamp", "posyandu", "alamat_rt", "no_kk", "nama", "nik", "jenis_kelamin",
@@ -152,12 +172,31 @@ function backupFile(p: string): void {
 
 async function saveWb(wb: ExcelJS.Workbook, p: string): Promise<void> {
   backupFile(p);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
   await wb.xlsx.writeFile(p);
 }
 
 async function loadWb(p: string): Promise<ExcelJS.Workbook> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(p);
+  return wb;
+}
+
+// Build a fresh workbook with the standard logbook layout (title rows 1-3,
+// header row 5) when the file does not exist yet.
+async function createLogbook(target: string): Promise<ExcelJS.Workbook> {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Sheet1");
+  const [title, desa, tahun] = LOGBOOK_TITLES[target];
+  ws.getCell(1, 1).value = title;
+  ws.getCell(2, 1).value = desa;
+  ws.getCell(3, 1).value = tahun;
+  const headers = LOGBOOK_HEADERS[target];
+  headers.forEach((h, i) => {
+    const cell = ws.getCell(LOGBOOK_HEADER_ROW, i + 1);
+    cell.value = h;
+    cell.font = { bold: true };
+  });
   return wb;
 }
 
@@ -169,6 +208,11 @@ function isLockedErr(err: unknown): boolean {
 // ---------------------------------------------------------------- import
 
 export async function importMaster(wipe = false): Promise<Record<string, unknown>> {
+  if (masterMissing()) {
+    throw new Error(
+      "File Excel master belum ada. Salin 'DATA PENDUDUK DESA MASARAN.xlsx' ke folder data/ lalu klik Re-import master."
+    );
+  }
   return serialise(async () => {
     const wb = await loadWb(MASTER_PATH);
     if (wipe) db.db().exec("DELETE FROM residents");
@@ -247,9 +291,26 @@ function stampNow(): string {
   return `${y}-${mo}-${dd} ${hh}:${mm}:${ss} ${ap}`;
 }
 
+// Create a fresh master workbook with the standard sheet + header row when
+// the file does not exist yet (first export after a fresh install).
+function createMaster(): ExcelJS.Workbook {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(MASTER_SHEET);
+  MASTER_COLS.forEach((h, i) => {
+    const cell = ws.getCell(1, i + 1);
+    cell.value = h.toUpperCase();
+    cell.font = { bold: true };
+  });
+  // Spare column 16 holds status (PINDAH) — not a MASTER_COLS entry.
+  const spare = ws.getCell(1, 16);
+  spare.value = "STATUS";
+  spare.font = { bold: true };
+  return wb;
+}
+
 export async function exportMaster(): Promise<string> {
   return serialise(async () => {
-    const wb = await loadWb(MASTER_PATH);
+    const wb = fs.existsSync(MASTER_PATH) ? await loadWb(MASTER_PATH) : createMaster();
     const ws = wb.getWorksheet(MASTER_SHEET)!;
     if (ws.rowCount > 1) ws.spliceRows(2, ws.rowCount - 1);
     const rows = db.db().prepare("SELECT * FROM residents ORDER BY id").all() as Record<string, unknown>[];
@@ -298,7 +359,8 @@ function lastNumber(ws: ExcelJS.Worksheet): number {
 export async function appendLogbook(target: string, rowValues: unknown[]): Promise<void> {
   return serialise(async () => {
     const p = LOGBOOKS[target];
-    const wb = await loadWb(p);
+    // Fresh install: create the logbook with the standard layout on first use.
+    const wb = fs.existsSync(p) ? await loadWb(p) : await createLogbook(target);
     const ws = wb.worksheets[0];
     const r = findFirstEmptyRow(ws);
     const no = lastNumber(ws) + 1;
@@ -315,6 +377,7 @@ export async function appendLogbook(target: string, rowValues: unknown[]): Promi
 export async function updateMasterCells(cells: CellTuple[]): Promise<void> {
   const filtered = cells.filter(([, f]) => MASTER_COLS.includes(f) || SPARE_FIELDS.has(f)) as CellTuple[];
   if (!filtered.length) return;
+  if (masterMissing()) return; // nothing to update before the first import
   return serialise(async () => {
     const wb = await loadWb(MASTER_PATH);
     const ws = wb.getWorksheet(MASTER_SHEET)!;
@@ -348,6 +411,7 @@ function applyCellsToDb(cells: CellTuple[]): void {
 
 async function runOp(target: string, op: string, payload: Record<string, unknown>): Promise<void> {
   if (target === "master") {
+    if (masterMissing()) return; // nothing to write before the first import
     if (op === "upsert_resident") {
       const nik = payload["nik"] as string;
       const data = payload["data"] as Record<string, unknown>;

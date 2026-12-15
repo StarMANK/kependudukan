@@ -40,11 +40,15 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# runtime data — seed files are tracked so a fresh clone builds a working
-# image; the live db, generated docs, and backups are volume/output only.
+# runtime data — the master xlsx and live db are NOT tracked: the resident
+# data is restricted, so the database only comes into existence after the
+# Excel file is imported manually (Re-import master). Templates are tracked
+# because they carry no resident data.
 /data/desa_masaran.db
 /data/generated/
 /data/backups/
+/data/DATA PENDUDUK DESA MASARAN.xlsx
+/data/logbooks/
 
 # legacy Python app (source of the port, kept for reference)
 __pycache__/

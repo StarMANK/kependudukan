@@ -3,6 +3,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { requireUser } from "@/lib/auth";
 import * as db from "@/lib/db";
+import * as ex from "@/lib/excel";
 import "./app.css";
 
 export const metadata: Metadata = {
@@ -68,11 +69,12 @@ export default async function RootLayout({
   }
   const counts = db.counts();
   const pending = Number(counts["pending_sync"] ?? 0);
+  const noMaster = ex.masterMissing();
   const h = await headers();
   const pathname = h.get("x-pathname") ?? "";
   const active = activeFromPath(pathname);
   return (
-    <Shell pending={pending} active={active}>
+    <Shell pending={pending} active={active} noMaster={noMaster}>
       {children}
     </Shell>
   );
@@ -114,10 +116,12 @@ function Shell({
   children,
   pending,
   active,
+  noMaster,
 }: {
   children: React.ReactNode;
   pending: number;
   active: string;
+  noMaster: boolean;
 }) {
   const act = active;
   return (
@@ -154,7 +158,12 @@ function Shell({
               ))}
             </nav>
             <div className="sidebar-foot">
-              {pending ? (
+              {noMaster ? (
+                <div className="sync-state pending">
+                  <span className="dot" aria-hidden="true" />
+                  Master belum diimpor
+                </div>
+              ) : pending ? (
                 <div className="sync-state pending">
                   <span className="dot" aria-hidden="true" />
                   {pending} antrean Excel

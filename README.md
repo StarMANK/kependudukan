@@ -7,11 +7,31 @@ Excel master yang selalu tersinkron.
 ## Menjalankan
 
 ```bash
-docker compose up -d --build
+./install.sh        # atau ./update.sh — sama saja
 ```
+
+Script-nya: tanya password admin (Enter = `desa`, disimpan ke `.env`),
+build image, start container, tunggu sampai siap. Flag: `--password PASS`
+untuk tanpa prompt, `--clean` untuk hapus volume dulu (destruktif).
+
+Atau manual: `docker compose up -d --build`.
 
 Lalu buka `http://localhost:8000`. Login pertama: `admin` / `desa`
 (atau `ADMIN_PASSWORD` yang kamu set).
+
+### Import data pertama kali (wajib)
+
+Data penduduk **tidak ikut di repo/image** — informasi terbatas. Setelah
+container jalan:
+
+1. Salin `DATA PENDUDUK DESA MASARAN.xlsx` ke folder `data/`
+   (di dalam container: `/app/data`, yaitu volume `kependudukan-data`).
+   Cepat: `docker compose cp "DATA PENDUDUK DESA MASARAN.xlsx" web:/app/data/`
+2. Buka **Data Penduduk** → klik **Re-import master**.
+
+Sebelum diimpor, halaman beranda menampilkan banner "Master Excel belum
+diimpor" dan sidebar menampilkan status yang sama. Form tetap bisa dipakai
+(data masuk SQLite + antrean), tapi sinkron Excel menunggu file master.
 
 > **Catatan build (DNS di dalam buildkit):** image ini perlu `apt-get`
 > (python3/make/g++ untuk native better-sqlite3). Pada beberapa host,
@@ -48,7 +68,7 @@ Itu saja — rebuild image, recreate container, data volume tetap aman.
 |---|---|
 | Code (`.next`, `src`) | Diganti oleh image baru |
 | Named volume `kependudukan-data` | **Tetap ada** — SQLite db, backups, generated DOCX, edit logbook selamat |
-| Seed data (`data/` di repo) | Hanya di-copy saat **start pertama** (ketika `desa_masaran.db` belum ada). Update master xlsx di repo **tidak** re-import ke volume yang sudah ada — pakai tombol **Re-import master** di `/data-penduduk` |
+| Seed data (`data/templates/`) | Hanya di-copy saat **start pertama** (ketika `desa_masaran.db` belum ada). Master xlsx & logbook tidak dibake di image — lihat *Import data pertama kali* di atas |
 
 ### Jebakan per jenis fitur
 

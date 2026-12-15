@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import * as db from "@/lib/db";
+import * as ex from "@/lib/excel";
 import { enc, cleanId } from "@/lib/pipeline";
 import { Flash } from "../layout";
 import { ConfirmForm } from "./confirm-form";
@@ -28,6 +29,7 @@ export default async function DataPendudukPage({
   const list = db.listResidents(q, page, perPage);
   const lastImport = db.getSetting("last_import") ?? "—";
   const pending = db.pendingCount();
+  const noMaster = ex.masterMissing();
 
   return (
     <>
@@ -38,6 +40,14 @@ export default async function DataPendudukPage({
         <p className="lede">{total} penduduk terdaftar. Klik baris untuk mengedit.</p>
         <p className="lede-note">Re-import terakhir: {lastImport}.</p>
       </header>
+
+      {noMaster && (
+        <div className="banner-pending" role="status">
+          <strong>Master Excel belum ada.</strong>{" "}
+          Salin <code>DATA PENDUDUK DESA MASARAN.xlsx</code> ke folder <code>data/</code>
+          {" "}(di dalam container: <code>/app/data</code>), lalu klik <strong>Re-import master</strong>.
+        </div>
+      )}
 
       {pending > 0 && (
         <div className="banner-pending" role="status">
