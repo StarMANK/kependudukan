@@ -40,4 +40,4 @@ All numeric tiles are computed live from SQLite at render time
 The surat keterangan letter body has ten fixed fields, numbered 1–10 in the
 printed form (source: user, from the original DOCX template). Each field is a
 labelled row, not a metric tile:
-- source: user — "10. Keterangan lain-lain" is the tenth printed field label.
+- source: user — "10. Keterangan lain-lain*)" is the tenth printed field label.
