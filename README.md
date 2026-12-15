@@ -10,7 +10,8 @@ Excel master yang selalu tersinkron.
 ./install.sh        # atau ./update.sh — sama saja
 ```
 
-Script-nya: tanya password admin (Enter = `desa`, disimpan ke `.env`),
+Script-nya: install dulu yang belum ada (Docker engine, compose plugin,
+curl), tanya password admin (Enter = `desa`, disimpan ke `.env`),
 build image, start container, tunggu sampai siap. Flag: `--password PASS`
 untuk tanpa prompt, `--clean` untuk hapus volume dulu (destruktif).
 

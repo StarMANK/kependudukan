@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# install.sh / update.sh — build & run the Kependudukan container.
+# install.sh / update.sh — install requirements, build & run the Kependudukan container.
 # Same script for first install and later updates:
 #   ./install.sh   (or ./update.sh)
+#
+# It installs whatever the webapp needs but is still missing (on Debian/Ubuntu:
+# docker engine + CLI, the compose plugin, buildx, curl), then builds the
+# image and starts the container.
 #
 # Flags:
 #   --clean          drop the data volume first (DESTRUCTIVE: db + backups
@@ -14,18 +18,66 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# SUDO for the privileged steps below (empty when already root).
+SUDO=""
+if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
+
+# --- requirements ---------------------------------------------------------
+# Install what the webapp needs but is still missing: docker engine + CLI,
+# the compose plugin, buildx (the build workaround below needs it), and curl
+# (the readiness check at the end). On Debian/Ubuntu: docker.io + docker-cli
+# + docker-compose + docker-buildx. Anything already present is left alone,
+# so re-runs are cheap.
+if ! command -v docker >/dev/null 2>&1 \
+  || ! command -v curl >/dev/null 2>&1 \
+  || ! docker compose version >/dev/null 2>&1 \
+  || ! docker buildx version >/dev/null 2>&1; then
+  echo ">> requirements belum lengkap — install docker + curl + compose dulu"
+  if command -v apt-get >/dev/null 2>&1; then
+    $SUDO apt-get update -qq
+    # docker.io = daemon; docker-cli = client; docker-compose = the v2
+    # plugin (`docker compose` works through it); docker-buildx = the
+    # buildx plugin used by the DNS workaround below.
+    $SUDO apt-get install -y docker.io docker-cli docker-compose docker-buildx curl
+    # Start the daemon: a fresh install leaves it stopped until a restart.
+    # WSL's systemd may not auto-start docker.socket's companion service.
+    if command -v systemctl >/dev/null 2>&1; then
+      $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
+    fi
+  else
+    echo "gagal: tidak ada apt-get — install Docker + curl manual:" >&2
+    echo "  https://docs.docker.com/get-docker/" >&2
+    exit 1
+  fi
+fi
+
 # --- preflight -----------------------------------------------------------
 command -v docker >/dev/null 2>&1 || {
   echo "docker tidak ditemukan — install Docker dulu (https://docs.docker.com/get-docker/)." >&2
   exit 1
 }
-docker compose version >/dev/null 2>&1 || docker-compose version >/dev/null 2>&1 || {
+# The daemon must be up: a fresh apt install leaves it stopped until a
+# restart (or `systemctl start docker`), and every later command fails.
+if ! docker info >/dev/null 2>&1; then
+  echo ">> docker daemon belum jalan — coba start"
+  if command -v systemctl >/dev/null 2>&1; then
+    $SUDO systemctl start docker >/dev/null 2>&1 || \
+      $SUDO service docker start >/dev/null 2>&1 || true
+  fi
+  docker info >/dev/null 2>&1 || {
+    echo "docker daemon tidak merespons — cek: sudo systemctl status docker" >&2
+    exit 1
+  }
+fi
+# `docker compose` (plugin) first; fall back to the standalone binary.
+if docker compose version >/dev/null 2>&1; then
+  COMPOSE="docker compose"
+elif docker-compose version >/dev/null 2>&1; then
+  COMPOSE="docker-compose"
+else
   echo "docker compose tidak tersedia." >&2
   exit 1
-}
-
-COMPOSE="docker compose"
-docker compose version >/dev/null 2>&1 || COMPOSE="docker-compose"
+fi
 
 # --- flags ---------------------------------------------------------------
 CLEAN=0
