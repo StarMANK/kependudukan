@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Kependudukan</p>
+  <h1>{{ label }}</h1>
+    <p class="lede">Formulir F-1.03. Template PDF asli tanpa field —
+  dokumen DOCX ini mencerminkan layout formulir.</p>
+</header>
+
+{% include "_fetch.html" %}
+
+<form method="post" class="form-card" id="main-form">
+  <fieldset>
+    <legend>Identitas pemohon</legend>
+    <div class="grid2">
+      <label>No. KK
+        <input name="no_kk" value="{{ (resident.no_kk or '') if resident else '' }}"></label>
+      <label>Nama lengkap <span class="req">*</span>
+        <input name="nama" required value="{{ (resident.nama or '') if resident else '' }}"></label>
+      <label>NIK <span class="req">*</span>
+        <input name="nik" id="f-nik" required inputmode="numeric" maxlength="16"
+               value="{{ (resident.nik or '') if resident else '' }}"></label>
+      <label>Jenis permohonan
+        <select name="jenis_permohonan">
+          <option value="">— pilih —</option>
+          {% for v in ["Surat Keterangan Pindah",
+                        "Surat Keterangan Pindah Luar Negeri (SKPLN)",
+                        "Surat Keterangan Tempat Tinggal (SKTT) Bagi Orang Asing Tinggal Terbatas",
+                        "Surat Keterangan Kependudukan"] %}
+          <option>{{ v }}</option>
+          {% endfor %}
+        </select></label>
+    </div>
+    <label>Alamat asal
+      <input name="alamat_asal" placeholder="RT/RW, desa, kecamatan, kabupaten, provinsi, kode pos"></label>
+    <label>Klasifikasi kepindahan
+      <select name="klasifikasi">
+        <option value="">— pilih —</option>
+        {% for v in ["Dalam satu desa/kelurahan",
+                      "Antar desa/kelurahan dalam satu kecamatan",
+                      "Antar kecamatan dalam satu kabupaten/kota",
+                      "Antar kabupaten/kota dalam satu provinsi",
+                      "Antar provinsi"] %}
+        <option>{{ v }}</option>
+        {% endfor %}
+      </select></label>
+    <label>Alamat pindah <span class="req">*</span>
+      <input name="alamat_pindah" required placeholder="alamat tujuan lengkap"></label>
+    <label>Alasan pindah
+      <select name="alasan">
+        <option value="">— pilih —</option>
+        {% for v in ["Pekerjaan", "Keamanan", "Perumahan", "Pendidikan",
+                      "Kesehatan", "Keluarga", "Lainnya"] %}
+        <option>{{ v }}</option>
+        {% endfor %}
+      </select></label>
+    <label>Jenis kepindahan
+      <select name="jenis_kepindahan">
+        <option value="">— pilih —</option>
+        {% for v in ["Kepala Keluarga",
+                      "Kepala Keluarga dan Sebagian Anggota Keluarga",
+                      "Kepala Keluarga dan Seluruh Anggota Keluarga",
+                      "Anggota Keluarga"] %}
+        <option>{{ v }}</option>
+        {% endfor %}
+      </select></label>
+    <label>Status anggota keluarga
+      <select name="status_anggota">
+        <option value="">— pilih —</option>
+        {% for v in ["Numpang KK", "Membuat KK Baru", "Tidak Pindah"] %}
+        <option>{{ v }}</option>
+        {% endfor %}
+      </select></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Daftar anggota yang pindah (maks. 3)</legend>
+    {% for i in [1, 2, 3] %}
+    <div class="grid3">
+      <label>NIK anggota {{ i }}
+        <input name="anggota_nik_{{ i }}" inputmode="numeric" maxlength="16"></label>
+      <label>Nama anggota {{ i }}
+        <input name="anggota_nama_{{ i }}"></label>
+      <label>SHDK anggota {{ i }}
+        <input name="anggota_shdk_{{ i }}" placeholder="mis. IST"></label>
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="grid2">
+    <label>Rencana pindah tanggal
+      <input type="date" name="tanggal_pindah"></label>
+    <label>Tanggal pengajuan
+      <input type="date" name="tanggal" value="{{ today }}" required></label>
+  </div>
+  <label class="check">
+    <input type="checkbox" name="tandai_pindah" value="1">
+    Tandai status penduduk sebagai <strong>PINDAH</strong> di Data Master
+  </label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Simpan {{ label }}</button>
+    <span class="form-note">Tersimpan di SQLite → sinkron Excel → dokumen.</span>
+  </div>
+</form>
+
+{% include "_riwayat.html" %}
+{% endblock %}

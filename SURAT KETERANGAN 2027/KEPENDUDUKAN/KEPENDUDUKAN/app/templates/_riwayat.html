@@ -1,0 +1,28 @@
+{# Riwayat partial — list of submission dicts with payload + doc #}
+{% if riwayat %}
+<section class="riwayat" aria-labelledby="riwayat-title">
+  <h2 id="riwayat-title">Riwayat — {{ label }}</h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>No</th><th>Tanggal</th><th>NIK</th><th>Dokumen</th></tr></thead>
+    <tbody>
+    {% for r in riwayat %}
+      <tr>
+        <td class="card-head" data-label="Nama">{{ r.payload.nama or r.nik }}</td>
+        <td data-label="Meta" class="cell-meta">No. {{ r.nomor }} · {{ r.tanggal }} · NIK {{ r.nik }}</td>
+        <td data-label="Dokumen">
+          {% if r.doc_filename %}
+            {% if r.doc_filename in (missing_docs or []) %}
+            <span class="muted" title="File dokumen sudah terhapus dari folder generated">Arsip — file hilang</span>
+            {% else %}
+          <a href="/unduh/{{ r.doc_filename }}" download>Unduh DOCX</a>
+            {% endif %}
+          {% else %}<span class="muted">—</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}

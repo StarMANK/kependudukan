@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-desa}
+      - SESSION_SECRET=${SESSION_SECRET:-change-me}
+    volumes:
+      - kependudukan-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kependudukan-data:

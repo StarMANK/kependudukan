@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Edit — {{ resident.nama }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Data Penduduk</p>
+  <h1>Edit penduduk</h1>
+  <p class="lede">{{ resident.nama }} · NIK {{ resident.nik }} ·
+  sumber sheet <em>{{ resident.source_sheet or '—' }}</em></p>
+</header>
+
+<form method="post" class="form-card">
+  <fieldset>
+    <legend>Identitas</legend>
+    <div class="grid2">
+      <label>No. KK
+        <input name="no_kk" inputmode="numeric" value="{{ resident.no_kk or '' }}"></label>
+      <label>Nama <span class="req">*</span>
+        <input name="nama" required value="{{ resident.nama }}"></label>
+      <label>Jenis kelamin
+        <select name="jenis_kelamin">
+          <option value="">— pilih —</option>
+          {% for v in ["LAKI-LAKI", "PEREMPUAN"] %}
+          <option {% if resident.jenis_kelamin == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select></label>
+      <label>Tempat lahir
+        <input name="tempat_lahir" value="{{ resident.tempat_lahir or '' }}"></label>
+      <label>Tanggal lahir
+        <input type="date" name="tanggal_lahir" value="{{ resident.tanggal_lahir or '' }}"></label>
+      <label>Agama
+        <input name="agama" value="{{ resident.agama or '' }}"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Data tambahan (untuk surat)</legend>
+    <div class="grid2">
+      <label>Pekerjaan
+        <input name="pekerjaan" value="{{ resident.pekerjaan or '' }}"></label>
+      <label>Status kawin
+        <select name="status_kawin">
+          <option value="">— pilih —</option>
+          {% for v in ["BELUM KAWIN", "KAWIN", "CERAI HIDUP", "CERAI MATI"] %}
+          <option {% if resident.status_kawin == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select></label>
+      <label>RT <input name="rt" value="{{ resident.rt or '' }}"></label>
+      <label>RW <input name="rw" value="{{ resident.rw or '' }}"></label>
+      <label>Alamat RT/dusun
+        <input name="alamat_rt" value="{{ resident.alamat_rt or '' }}"></label>
+      <label>Pendidikan
+        <input name="pendidikan" value="{{ resident.pendidikan or '' }}"></label>
+      <label>KB
+        <input name="kb" value="{{ resident.kb or '' }}"></label>
+      <label>BPJS
+        <input name="bpjs" value="{{ resident.bpjs or '' }}"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Status</legend>
+    <label>Status penduduk
+      <select name="status">
+        <option value="AKTIF" {% if resident.status == 'AKTIF' %}selected{% endif %}>AKTIF</option>
+        <option value="PINDAH" {% if resident.status == 'PINDAH' %}selected{% endif %}>PINDAH</option>
+      </select></label>
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Simpan perubahan</button>
+    <a class="btn btn-ghost" href="/data-penduduk">Batal</a>
+  </div>
+</form>
+
+{% if audit %}
+<section class="riwayat" aria-labelledby="audit-title">
+  <h2 id="audit-title">Riwayat perubahan field</h2>
+  <table class="table">
+    <thead><tr><th>Field</th><th>Lama</th><th>Baru</th><th>Waktu</th></tr></thead>
+    <tbody>
+    {% for a in audit %}
+      <tr>
+        <td data-label="Field">{{ a.field }}</td>
+        <td class="muted" data-label="Lama">{{ a.old_value or '—' }}</td>
+        <td data-label="Baru">{{ a.new_value or '—' }}</td>
+        <td class="muted" data-label="Waktu">{{ a.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

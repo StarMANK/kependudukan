@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+SURAT KETERANGAN 2027
+.venv
+__pycache__
+data/backups
+*.log

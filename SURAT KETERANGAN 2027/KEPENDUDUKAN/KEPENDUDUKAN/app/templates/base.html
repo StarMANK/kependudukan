@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kependudukan{% endblock %} — Desa Masaran</title>
+  <meta name="description" content="Aplikasi pencatatan data kependudukan Desa Masaran: datang, pindah, perubahan data, dan surat keterangan.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316324f'/%3E%3Cpath d='M8 22V10h4.5a5 5 0 0 1 0 10H12v2H8zm4-6h.5a1 1 0 0 0 0-2H12v2z' fill='%23f3f4ef'/%3E%3Ccircle cx='22' cy='19' r='3' fill='%232f6b3a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34"><rect width="32" height="32" rx="6" fill="#f3f4ef"/><path d="M8 22V10h4.5a5 5 0 0 1 0 10H12v2H8zm4-6h.5a1 1 0 0 0 0-2H12v2z" fill="#16324f"/><circle cx="22" cy="19" r="3" fill="#2f6b3a"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>Desa Masaran</strong>
+        <span>Kec. Masaran · Kab. Sragen</span>
+      </div>
+    </div>
+    <nav id="main-nav">
+      {% for key, href, label in nav %}
+      <a href="{{ href }}" class="nav-link{% if active == key %} active{% endif %}"
+         {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      {% if pending %}
+      <div class="sync-state pending">
+        <span class="dot" aria-hidden="true"></span>
+        {{ pending }} antrean Excel
+      </div>
+      {% else %}
+      <div class="sync-state ok"><span class="dot" aria-hidden="true"></span> Excel tersinkron</div>
+      {% endif %}
+      <p class="colophon">Internal · @desa_masaran_sragen</p>
+    </div>
+  </aside>
+  <main id="main" class="content">
+    {% if msg %}<div class="flash ok" role="status">{{ msg }}</div>{% endif %}
+    {% if ok %}<div class="flash ok" role="status">{{ ok }}</div>{% endif %}
+    {% if warning %}<div class="flash warn" role="status">{{ warning }}
+      <form method="post" action="/api/sync/retry" class="inline-form">
+        <button class="btn btn-sm" type="submit">Coba sinkron lagi</button>
+      </form>
+    </div>{% endif %}
+    {% if doc %}
+    <div class="flash doc" role="status">
+      Dokumen siap: <a class="doclink" href="/unduh/{{ doc }}" download>{{ doc }}</a>
+      <a class="btn btn-sm" href="/unduh/{{ doc }}" download>Unduh DOCX</a>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <nav class="tabbar" aria-label="Navigasi utama">
+    {% for key, href, label in nav %}
+    <a href="{{ href }}" class="tab-item{% if active == key or (key == 'kependudukan' and active in ('pindah', 'perubahan-data', 'datang', 'surat-keterangan-umum', 'surat-keterangan')) %} active{% endif %}"
+       {% if active == key or (key == 'kependudukan' and active in ('pindah', 'perubahan-data', 'datang', 'surat-keterangan-umum', 'surat-keterangan')) %}aria-current="page"{% endif %}>
+      <span class="tab-icon" aria-hidden="true">
+        {% if key == 'home' %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        {% elif key == 'arsip' %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></svg>
+        {% elif key == 'kependudukan' %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5c2.4.8 4 2.9 4 5.5"/></svg>
+        {% endif %}
+      </span>
+      <span class="tab-label">{{ label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <script src="/static/app.js" defer></script>
+</div>
+</body>
+</html>

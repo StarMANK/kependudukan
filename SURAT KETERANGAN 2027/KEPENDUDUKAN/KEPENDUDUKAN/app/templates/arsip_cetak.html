@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Cetak Surat Keterangan{% endblock %}
+{% block content %}
+<div class="print-actions">
+  <a class="btn" href="/arsip">← Kembali</a>
+  <button class="btn btn-primary" type="button" onclick="window.print()">Cetak</button>
+  {% if sub.doc_filename %}
+  <a class="btn" href="/unduh/{{ sub.doc_filename }}">Unduh DOCX</a>
+  {% endif %}
+</div>
+
+<div class="print-sheet">
+  <div class="sheet-head">
+    <p class="h1">PEMERINTAH KABUPATEN SRAGEN</p>
+    <p class="h2">KECAMATAN : MASARAN</p>
+    <p class="h2">DESA/KELURAHAN : MASARAN</p>
+  </div>
+  <div class="kode-row">
+    <div class="k-cell">No. Kode Desa / Kelurahan :
+      33143 / 2008</div>
+    <div class="n-cell">KETERANGAN
+PENGANTAR
+Nomor : {{ nomor }}</div>
+  </div>
+
+  <p class="opening">Yang bertanda tangan dibawah ini, menerangkan bahwa :</p>
+  <ol class="fields">
+    <li><span class="f-num">1.</span><span class="f-label">Nama</span><span>: {{ mapping.nama }}</span></li>
+    <li><span class="f-num">2.</span><span class="f-label">Tempat &amp; tanggal lahir</span><span>: {{ mapping.ttl }}</span></li>
+    <li><span class="f-num">3.</span><span class="f-label">Kewarganegaraan &amp; Agama</span><span>: {{ mapping.kewarganegaraan }}</span></li>
+    <li><span class="f-num">4.</span><span class="f-label">Pekerjaan</span><span>: {{ mapping.pekerjaan }}</span></li>
+    <li><span class="f-num">5.</span><span class="f-label">Tempat tinggal</span><span>: {{ mapping.tempat_tinggal | replace('\n', '<br>') | safe }}</span></li>
+    <li><span class="f-num">6.</span><span class="f-label">Surat bukti diri</span><span>: {{ mapping.ktp_kk | replace('\n', '<br>') | safe }}</span></li>
+    <li><span class="f-num">7.</span><span class="f-label">Status perkawinan</span><span>: {{ mapping.status_kawin }}</span></li>
+    <li><span class="f-num">8.</span><span class="f-label">Keperluan</span><span>: {{ mapping.keperluan }}</span></li>
+    <li><span class="f-num">9.</span><span class="f-label">Berlaku mulai</span><span>: {{ mapping.berlaku or '—' }}</span></li>
+    <li><span class="f-num">10.</span><span class="f-label">Keterangan lain-lain*)</span><span>: {{ mapping.keterangan_lain }}</span></li>
+  </ol>
+
+  <p class="closing">Demikian untuk menjadikan maklum bagi yang berkepentingan.</p>
+
+  <div class="sign-block">
+    <div class="sign-col">
+      <div>Nomor   : -</div>
+      <div>Tanggal : -</div>
+      <div class="sig-line">{{ mapping.nama }}</div>
+      <div>Tanda tangan pemegang</div>
+    </div>
+    <div class="sign-col">
+      <div>{{ mapping.tempat_tanggal }}, {{ mapping.tanggal }}</div>
+      <div>Kepala Desa MASARAN</div>
+      <div class="sig-line">YULIANTO PUJI RAHARJO</div>
+    </div>
+  </div>
+
+  <p class="foot-note">Catatan : *) Apabila ruangan ini tidak mencukupi, harap ditulis sebaliknya, dan dibubuhi stempel Desa/Kelurahan.</p>
+</div>
+{% endblock %}

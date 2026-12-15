@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Data Penduduk{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Master</p>
+  <h1>Data Penduduk</h1>
+  <p class="lede">{{ total }} penduduk terdaftar. Klik baris untuk mengedit.</p>
+  <p class="lede-note">Re-import terakhir: {{ last_import }}.</p>
+</header>
+
+{% if pending %}
+<div class="banner-pending" role="status">
+  <strong>{{ pending }} perubahan menunggu sinkron ke Excel.</strong>
+  <form method="post" action="/api/sync/retry" class="inline-form">
+    <button class="btn btn-sm btn-primary" type="submit">Coba sinkron lagi</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="toolbar">
+  <form method="get" class="search-form" role="search">
+    <label for="q" class="visually-hidden">Cari NIK atau nama</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Cari NIK atau nama…">
+    <button class="btn" type="submit">Cari</button>
+  </form>
+  <div class="toolbar-actions">
+    <form method="post" action="/data-penduduk/reimport" class="inline-form"
+          onsubmit="return confirm('Re-import menghapus semua data residents dari SQLite dan memuat ulang dari Excel master. Lanjutkan?')">
+      <button class="btn" type="submit">Re-import master</button>
+    </form>
+    <form method="post" action="/data-penduduk/export" class="inline-form">
+      <button class="btn" type="submit">Export master Excel</button>
+    </form>
+  </div>
+</div>
+
+<div class="table-wrap">
+<table class="table">
+  <thead>
+    <tr><th>NIK</th><th>Nama</th><th>No. KK</th><th>Alamat RT</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="card-head" data-label="Nama">{{ r.nama | clean_id }}</td>
+      <td data-label="NIK" class="mono">{{ r.nik | clean_id }}</td>
+      <td data-label="Meta" class="cell-meta">No. KK {{ (r.no_kk or '') | clean_id or '—' }} · RT {{ r.alamat_rt or '—' }} {% if r.status == 'PINDAH' %}<span class="badge badge-warn">PINDAH</span>{% else %}<span class="badge badge-ok">AKTIF</span>{% endif %}</td>
+      <td data-label="Aksi"><a class="btn btn-sm" href="/data-penduduk/{{ r.nik }}">Edit</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Belum ada data — jalankan Re-import master.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Halaman">
+  {% if page > 1 %}
+  <a class="btn btn-sm" href="/data-penduduk?q={{ q | urlencode }}&page={{ page - 1 }}{% if vw %}&vw={{ vw }}{% endif %}">← Sebelumnya</a>
+  {% endif %}
+  <span class="pager-info">Halaman {{ page }} dari {{ pages }}</span>
+  {% if page < pages %}
+  <a class="btn btn-sm" href="/data-penduduk?q={{ q | urlencode }}&page={{ page + 1 }}{% if vw %}&vw={{ vw }}{% endif %}">Berikutnya →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Kependudukan</p>
+  <h1>{{ label }}</h1>
+    <p class="lede">Penduduk baru atau pembaruan data penduduk yang sudah ada.
+  Tidak ada dokumen — baris masuk ke logbook DATANG dan master.</p>
+</header>
+
+{% include "_fetch.html" %}
+
+<form method="post" class="form-card" id="main-form">
+  <fieldset>
+    <legend>Identitas penduduk</legend>
+    <div class="grid2">
+      <label>NIK <span class="req">*</span>
+        <input name="nik" id="f-nik" required pattern="\d{15,16}" maxlength="16"
+               inputmode="numeric" placeholder="16 digit NIK"
+               value="{{ (resident.nik or '') if resident else prefill_q }}"></label>
+      <label>No. KK
+        <input name="no_kk" inputmode="numeric"
+               value="{{ (resident.no_kk or '') if resident else '' }}"></label>
+      <label>Nama lengkap <span class="req">*</span>
+        <input name="nama" required value="{{ (resident.nama or '') if resident else prefill_q }}"></label>
+      <label>Jenis kelamin
+        <select name="jenis_kelamin">
+          <option value="">— pilih —</option>
+          {% for v in ["LAKI-LAKI", "PEREMPUAN"] %}
+          <option {% if resident and resident.jenis_kelamin == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select></label>
+      <label>Tempat lahir
+        <input name="tempat_lahir" value="{{ (resident.tempat_lahir or '') if resident else '' }}"></label>
+      <label>Tanggal lahir
+        <input type="date" name="tanggal_lahir"
+               value="{{ (resident.tanggal_lahir or '') if resident else '' }}"></label>
+      <label>Posyandu
+        <input name="posyandu" placeholder="mis. SM 1"
+               value="{{ (resident.posyandu or '') if resident else '' }}"></label>
+      <label>Kategori umur
+        <input name="kategori_umur" placeholder="mis. 0-5 TAHUN"
+               value="{{ (resident.kategori_umur or '') if resident else '' }}"></label>
+    </div>
+    <label>Alamat (RT / dusun)
+      <input name="alamat" value="{{ (resident.alamat_rt or '') if resident else '' }}"></label>
+  </fieldset>
+  <label class="field">Tanggal
+    <input type="date" name="tanggal" value="{{ today }}" required></label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Simpan {{ label }}</button>
+    <span class="form-note">Tersimpan di SQLite → sinkron Excel → dokumen.</span>
+  </div>
+</form>
+
+{% include "_riwayat.html" %}
+{% endblock %}
