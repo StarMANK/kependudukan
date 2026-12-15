@@ -34,6 +34,53 @@ Lalu buka `http://localhost:8000`. Login pertama: `admin` / `desa`
 Ganti `ADMIN_PASSWORD` setelah start pertama tidak otomatis mengubah sandi —
 hapus baris user di volume (atau hapus volume) lalu start ulang.
 
+## Update setelah tambah fitur
+
+Dari root proyek:
+
+```bash
+docker compose up -d --build
+```
+
+Itu saja — rebuild image, recreate container, data volume tetap aman.
+
+| Layer | Perilaku saat update |
+|---|---|
+| Code (`.next`, `src`) | Diganti oleh image baru |
+| Named volume `kependudukan-data` | **Tetap ada** — SQLite db, backups, generated DOCX, edit logbook selamat |
+| Seed data (`data/` di repo) | Hanya di-copy saat **start pertama** (ketika `desa_masaran.db` belum ada). Update master xlsx di repo **tidak** re-import ke volume yang sudah ada — pakai tombol **Re-import master** di `/data-penduduk` |
+
+### Jebakan per jenis fitur
+
+- **Kolom/tabel baru** → edit `SCHEMA` di `src/lib/db.ts`. Diterapkan dengan
+  `CREATE TABLE IF NOT EXISTS`, jadi idempoten tapi **tidak menambah kolom ke
+  tabel yang sudah ada**. Untuk ubah kolom di volume live perlu migrasi
+  (`ALTER TABLE ... ADD COLUMN` dengan pengecekan) atau one-off:
+  `docker compose exec web node -e "..."`.
+- **Env var baru** → tambah di `docker-compose.yml` `environment:` (dan `.env`
+  kalau pakai secret).
+- **Dependency npm baru** → `npm install` lokal dulu supaya
+  `package-lock.json` update, lalu Docker build ikut (`npm ci` di build stage).
+- **Route/halaman baru** → tidak perlu apa-apa; Next.js build ke image.
+
+### Verifikasi cepat setelah update
+
+```bash
+docker compose ps                          # web harus "Up"
+curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/login   # expect 200
+docker compose logs web --tail 5           # expect "[kependudukan] registered: schema ok, admin seeded"
+```
+
+### Kalau butuh mulai bersih
+
+```bash
+docker compose down -v    # -v hapus volume kependudukan-data (termasuk backups!)
+docker compose up -d --build
+```
+
+`-v` destruktif — hapus db live dan semua backup. Hanya lakukan kalau memang
+mau re-seed dari `data/` di repo.
+
 ## Data & backup
 
 - `data/` di container adalah satu named volume (`kependudukan-data`).
