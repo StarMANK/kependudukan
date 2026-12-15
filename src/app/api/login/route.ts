@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyUser, makeSessionCookie, clearSessionCookie } from "@/lib/auth";
+import { origin } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
@@ -13,21 +14,17 @@ export async function POST(req: NextRequest) {
   const next = req.nextUrl.searchParams.get("next") || "/";
   if (!verifyUser(username, password)) {
     return NextResponse.redirect(
-      new URL(`/login?error=1&next=${encodeURIComponent(next)}`, req.url),
+      new URL(`/login?error=1&next=${encodeURIComponent(next)}`, origin(req)),
       303
     );
   }
-  const host = req.headers.get("host") ?? req.nextUrl.host;
-  const res = NextResponse.redirect(new URL(next, `${req.nextUrl.protocol}//${host}`), 303);
+  const res = NextResponse.redirect(new URL(next, origin(req)), 303);
   res.headers.set("Set-Cookie", makeSessionCookie(username));
   return res;
 }
 
-// Use the request's host header so the redirect works behind a proxy/tunnel
-// (req.url can resolve to the container's internal 0.0.0.0 bind address).
 function logout(req: NextRequest): NextResponse {
-  const host = req.headers.get("host") ?? req.nextUrl.host;
-  const res = NextResponse.redirect(new URL("/login", `${req.nextUrl.protocol}//${host}`), 303);
+  const res = NextResponse.redirect(new URL("/login", origin(req)), 303);
   res.headers.set("Set-Cookie", clearSessionCookie());
   return res;
 }

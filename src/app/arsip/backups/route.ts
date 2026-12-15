@@ -1,12 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import * as db from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { dumpSql } from "@/lib/backup";
-import { enc } from "@/lib/pipeline";
+import { enc, origin } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
     const sql = dumpSql();
     const user = await requireUser();
@@ -21,7 +21,7 @@ export async function POST() {
     });
   } catch {
     return NextResponse.redirect(
-      new URL(`/arsip?msg=${enc("Gagal membuat backup.")}`, "http://localhost:8000"),
+      new URL(`/arsip?msg=${enc("Gagal membuat backup.")}`, origin(req)),
       303
     );
   }

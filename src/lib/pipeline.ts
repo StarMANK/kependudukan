@@ -23,6 +23,19 @@ export function enc(v: unknown): string {
   return encodeURIComponent(String(v));
 }
 
+// Redirect base for route handlers: prefer the proxy-forwarded host
+// (cloudflared sets x-forwarded-host/proto), fall back to the request's
+// own host header, then to localhost. req.url alone can resolve to the
+// container's internal bind address (0.0.0.0:8000).
+export function origin(req: { headers: Headers; url: string; nextUrl?: { host?: string } }): string {
+  const fwdHost = req.headers.get("x-forwarded-host");
+  const fwdProto = req.headers.get("x-forwarded-proto");
+  if (fwdHost) return `${fwdProto ?? "https"}://${fwdHost}`;
+  const host = req.headers.get("host") ?? req.nextUrl?.host;
+  if (host) return `${req.url.startsWith("https") ? "https" : "http"}://${host}`;
+  return "http://localhost:8000";
+}
+
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }

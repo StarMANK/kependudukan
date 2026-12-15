@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import * as ex from "@/lib/excel";
-import { enc } from "@/lib/pipeline";
+import { enc, origin } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   let result: { done: number; failed: number; errors: string[] };
   try {
     result = await ex.retrySync();
@@ -17,7 +17,7 @@ export async function POST() {
   for (const err of result.errors.slice(0, 3)) parts.push(err);
   if (!parts.length) parts.push("Tidak ada antrean sync.");
   return NextResponse.redirect(
-    new URL(`/data-penduduk?msg=${enc(parts.join(" "))}`, "http://localhost:8000"),
+    new URL(`/data-penduduk?msg=${enc(parts.join(" "))}`, origin(req)),
     303
   );
 }
