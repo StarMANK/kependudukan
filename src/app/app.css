@@ -165,25 +165,6 @@ h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 10px; }
 .pipe-sub { font-size: 12px; color: var(--muted); }
 .pipe-arrow { align-self: center; color: var(--muted); font-size: 18px; padding: 0 2px; }
 
-/* ---------------------------------------------------------------- stats */
-
-.stats {
-  display: flex; flex-wrap: wrap;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); overflow: hidden; margin: 0 0 26px;
-}
-.stat {
-  flex: 1 1 120px; padding: 12px 16px;
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 2px;
-}
-.stat:last-child { border-right: 0; }
-.stat-num {
-  font-family: var(--serif); font-size: 24px; font-weight: 700;
-  font-variant-numeric: tabular-nums; color: var(--primary);
-}
-.stat-label { font-size: 12px; color: var(--muted); letter-spacing: .03em; }
-
 /* ---------------------------------------------------------------- quick launch */
 
 .quick-grid {
@@ -511,13 +492,6 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
   #manual-toggle { width: 100%; }
   .fetch-hint { display: none; }
 
-  /* compact stats: 2-col grid, 5th cell spans full width (no orphan) */
-  .stats { display: grid; grid-template-columns: 1fr 1fr; }
-  .stat { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .stat:nth-child(2n) { border-right: 0; }
-  .stat:nth-child(5) { grid-column: 1 / -1; border-bottom: 0; }
-  .stat-num { font-size: 20px; }
-
   /* compact pipeline: horizontal scroll strip instead of 4 stacked boxes */
   .pipeline-steps {
     flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px;
@@ -623,13 +597,12 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
   .form-actions .btn { width: 100%; text-align: center; }
   .form-note { text-align: center; }
 
-  /* home: actions first — quick cards above the reference stats/pipeline */
+  /* home: actions first — quick cards above the pipeline reference */
   .content:has(.quick-grid) { display: flex; flex-direction: column; }
   .content:has(.quick-grid) .page-head { order: 0; }
   .content:has(.quick-grid) section[aria-labelledby="quick-title"] { order: 1; }
-  .content:has(.quick-grid) .stats { order: 2; }
-  .content:has(.quick-grid) .pipeline { order: 3; }
-  .content:has(.quick-grid) .bio-placeholder { order: 4; }
+  .content:has(.quick-grid) .pipeline { order: 2; }
+  .content:has(.quick-grid) .bio-placeholder { order: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {

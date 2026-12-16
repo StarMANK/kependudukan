@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as db from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { restoreSql } from "@/lib/backup";
 import { enc, origin } from "@/lib/pipeline";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  const user = await requireUser();
+  const user = await requireAdmin();
+  if (!user) {
+    return NextResponse.redirect(
+      new URL(`/data-penduduk?warning=${enc("Import database hanya untuk admin.")}`, origin(req)),
+      303
+    );
+  }
   const form = await req.formData();
   const file = form.get("backup");
   if (!(file instanceof File) || !file.name.endsWith(".sql")) {

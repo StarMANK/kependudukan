@@ -71,14 +71,6 @@ export default async function HomePage({
         </ol>
       </section>
 
-      <section className="stats" aria-label="Ringkasan">
-        <div className="stat"><span className="stat-num">{String(counts["residents"])}</span><span className="stat-label">Penduduk</span></div>
-        <div className="stat"><span className="stat-num">{String(counts["status_pindah"])}</span><span className="stat-label">Status Pindah</span></div>
-        <div className="stat"><span className="stat-num">{String(counts["datang"])}</span><span className="stat-label">Datang</span></div>
-        <div className="stat"><span className="stat-num">{String(counts["perubahan_data"])}</span><span className="stat-label">Perubahan Data</span></div>
-        <div className="stat"><span className="stat-num">{String(counts["suk"])}</span><span className="stat-label">Surat Keterangan</span></div>
-      </section>
-
       <section aria-labelledby="quick-title">
         <h2 id="quick-title">Input Harian</h2>
         <div className="quick-grid">

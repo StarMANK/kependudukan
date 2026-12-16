@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireUser, requireAdmin } from "@/lib/auth";
 import * as db from "@/lib/db";
 import * as ex from "@/lib/excel";
 import { enc, cleanId } from "@/lib/pipeline";
@@ -15,6 +15,7 @@ export default async function DataPendudukPage({
 }) {
   const user = await requireUser();
   if (!user) return null;
+  const adminUser = await requireAdmin();
   const sp = await searchParams;
   const q = sp["q"] ?? "";
   let page = Number(sp["page"] ?? 1);
@@ -74,15 +75,17 @@ export default async function DataPendudukPage({
           <form method="post" action="/data-penduduk/export" className="inline-form">
             <button className="btn" type="submit">Export master Excel</button>
           </form>
-          <ConfirmForm
-            action="/data-penduduk/import"
-            message="Import database mengganti semua data saat ini dengan isi file backup. Lanjutkan?"
-          >
-            <label className="btn file-btn">
-              Import database
-              <input type="file" name="backup" accept=".sql" required />
-            </label>
-          </ConfirmForm>
+          {adminUser && (
+            <ConfirmForm
+              action="/data-penduduk/import"
+              message="Import database mengganti semua data saat ini dengan isi file backup. Lanjutkan?"
+            >
+              <label className="btn file-btn">
+                Import database
+                <input type="file" name="backup" accept=".sql" required />
+              </label>
+            </ConfirmForm>
+          )}
         </div>
       </div>
 
