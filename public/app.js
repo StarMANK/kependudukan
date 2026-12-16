@@ -18,8 +18,10 @@
   var toggle = document.getElementById("manual-toggle");
   if (!input || !list) return;
 
-  // server picked a resident (?nik= / ?q=): prefill the form with database data
-  var pickedNik = new URLSearchParams(location.search).get("nik");
+  // server picked a resident: ?nik= from the hub quick cards, or ?q=<NIK>
+  // from the hub search pick — prefill the form with database data
+  var qs = new URLSearchParams(location.search);
+  var pickedNik = qs.get("nik") || (/^\d{15,16}$/.test(qs.get("q") || "") ? qs.get("q") : "");
   if (pickedNik) {
     fetch("/api/residents?q=" + encodeURIComponent(pickedNik))
       .then(function (res) { return res.json(); })
