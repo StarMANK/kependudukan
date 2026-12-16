@@ -74,6 +74,15 @@ export default async function DataPendudukPage({
           <form method="post" action="/data-penduduk/export" className="inline-form">
             <button className="btn" type="submit">Export master Excel</button>
           </form>
+          <ConfirmForm
+            action="/data-penduduk/import"
+            message="Import database mengganti semua data saat ini dengan isi file backup. Lanjutkan?"
+          >
+            <label className="btn file-btn">
+              Import database
+              <input type="file" name="backup" accept=".sql" required />
+            </label>
+          </ConfirmForm>
         </div>
       </div>
 

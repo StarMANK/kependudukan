@@ -45,6 +45,42 @@ export function dumpSql(): string {
   }
 }
 
+// Restore a dump produced by dumpSql(): recreate the schema from scratch,
+// then replay every statement. Returns the number of rows restored per table.
+export function restoreSql(sql: string): Record<string, number> {
+  const db = loadDatabase()(DB_PATH);
+  const counts: Record<string, number> = {};
+  try {
+    db.exec("BEGIN");
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+      .all() as { name: string }[];
+    for (const t of tables) {
+      db.prepare(`DROP TABLE IF EXISTS "${t.name}"`).run();
+    }
+    db.exec(sql);
+    for (const t of db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+      .all() as { name: string }[]) {
+      const row = db.prepare(`SELECT COUNT(*) AS n FROM "${t.name}"`).get() as
+        | { n: number }
+        | undefined;
+      counts[t.name] = row?.n ?? 0;
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // rollback failed — the transaction was already gone
+    }
+    throw err;
+  } finally {
+    db.close();
+  }
+  return counts;
+}
+
 export function runBackup(): string {
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
   const now = new Date();
