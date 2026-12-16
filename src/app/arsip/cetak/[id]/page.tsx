@@ -46,16 +46,16 @@ export default async function ArsipCetakPage({
 
         <p className="opening">Yang bertanda tangan dibawah ini, menerangkan bahwa :</p>
         <ol className="fields">
-          <li><span className="f-num">1.</span><span className="f-label">Nama</span><span>: {mapping["nama"] as string}</span></li>
-          <li><span className="f-num">2.</span><span className="f-label">Tempat &amp; tanggal lahir</span><span>: {mapping["ttl"] as string}</span></li>
-          <li><span className="f-num">3.</span><span className="f-label">Kewarganegaraan &amp; Agama</span><span>: {mapping["kewarganegaraan"] as string}</span></li>
-          <li><span className="f-num">4.</span><span className="f-label">Pekerjaan</span><span>: {mapping["pekerjaan"] as string}</span></li>
-          <li><span className="f-num">5.</span><span className="f-label">Tempat tinggal</span><span>: {(mapping["tempat_tinggal"] as string).split("\n").map((line, i) => <span key={i}>{line}{i < 3 && <br />}</span>)}</span></li>
-          <li><span className="f-num">6.</span><span className="f-label">Surat bukti diri</span><span>: {(mapping["ktp_kk"] as string).split("\n").map((line, i) => <span key={i}>{line}{i < 1 && <br />}</span>)}</span></li>
-          <li><span className="f-num">7.</span><span className="f-label">Status perkawinan</span><span>: {mapping["status_kawin"] as string}</span></li>
-          <li><span className="f-num">8.</span><span className="f-label">Keperluan</span><span>: {mapping["keperluan"] as string}</span></li>
-          <li><span className="f-num">9.</span><span className="f-label">Berlaku mulai</span><span>: {(mapping["berlaku"] as string) || "—"}</span></li>
-          <li><span className="f-num">10.</span><span className="f-label">Keterangan lain-lain*)</span><span>: {mapping["keterangan_lain"] as string}</span></li>
+          <li><span className="f-label">1. Nama</span><span>: {mapping["nama"] as string}</span></li>
+          <li><span className="f-label">2. Tempat &amp; tanggal lahir</span><span>: {mapping["ttl"] as string}</span></li>
+          <li><span className="f-label">3. Kewarganegaraan &amp; Agama</span><span>: {mapping["kewarganegaraan"] as string}</span></li>
+          <li><span className="f-label">4. Pekerjaan</span><span>: {mapping["pekerjaan"] as string}</span></li>
+          <li><span className="f-label">5. Tempat tinggal</span><span>: {(mapping["tempat_tinggal"] as string).split("\n").map((line, i) => <span key={i}>{line}{i < 3 && <br />}</span>)}</span></li>
+          <li><span className="f-label">6. Surat bukti diri</span><span>: {(mapping["ktp_kk"] as string).split("\n").map((line, i) => <span key={i}>{line}{i < 1 && <br />}</span>)}</span></li>
+          <li><span className="f-label">7. Status perkawinan</span><span>: {mapping["status_kawin"] as string}</span></li>
+          <li><span className="f-label">8. Keperluan</span><span>: {mapping["keperluan"] as string}</span></li>
+          <li><span className="f-label">9. Berlaku mulai</span><span>: {(mapping["berlaku"] as string) || "—"}</span></li>
+          <li><span className="f-label">10. Keterangan lain-lain*)</span><span>: {mapping["keterangan_lain"] as string}</span></li>
         </ol>
 
         <p className="closing">Demikian untuk menjadikan maklum bagi yang berkepentingan.</p>
