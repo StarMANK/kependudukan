@@ -388,22 +388,38 @@ function PerubahanFields() {
 
 function SukFields() {
   return (
-    <fieldset>
-      <legend>Identitas pemohon</legend>
-      <div className="grid2">
-        <label>Nama <span className="req">*</span>
-          <input name="nama" required defaultValue="" />
+    <>
+      <fieldset>
+        <legend>Identitas pemohon</legend>
+        <div className="grid2">
+          <label>Nama <span className="req">*</span>
+            <input name="nama" required defaultValue="" />
+          </label>
+          <label>NIK <span className="req">*</span>
+            <input name="nik" id="f-nik" required inputMode="numeric" maxLength={16} defaultValue="" />
+          </label>
+          <label>RT
+            <input name="rt" defaultValue="" />
+          </label>
+          <label>RW
+            <input name="rw" defaultValue="" />
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Isi surat</legend>
+        <div className="grid2">
+          <label>Keperluan
+            <input name="keperluan" defaultValue="" placeholder="mis. Keterangan, Adat Istiadat" />
+          </label>
+          <label>Berlaku mulai
+            <input name="berlaku_mulai" defaultValue="" placeholder="mis. 11 Desember s/d selesai" />
+          </label>
+        </div>
+        <label>Keterangan lain-lain*)
+          <input name="keterangan_lain" defaultValue="" placeholder="opsional" />
         </label>
-        <label>NIK <span className="req">*</span>
-          <input name="nik" id="f-nik" required inputMode="numeric" maxLength={16} defaultValue="" />
-        </label>
-        <label>RT
-          <input name="rt" defaultValue="" />
-        </label>
-        <label>RW
-          <input name="rw" defaultValue="" />
-        </label>
-      </div>
-    </fieldset>
+      </fieldset>
+    </>
   );
 }
