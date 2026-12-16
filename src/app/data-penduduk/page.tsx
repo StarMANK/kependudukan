@@ -45,8 +45,8 @@ export default async function DataPendudukPage({
       {noMaster && (
         <div className="banner-pending" role="status">
           <strong>Master Excel belum ada.</strong>{" "}
-          Salin <code>DATA PENDUDUK DESA MASARAN.xlsx</code> ke folder <code>data/</code>
-          {" "}(di dalam container: <code>/app/data</code>), lalu klik <strong>Re-import master</strong>.
+          Upload file <code>DATA PENDUDUK DESA MASARAN.xlsx</code> lewat tombol{" "}
+          <strong>Import file</strong> di bawah (atau backup <code>.sql</code>), lalu datanya dimuat.
         </div>
       )}
 
@@ -78,11 +78,11 @@ export default async function DataPendudukPage({
           {adminUser && (
             <ConfirmForm
               action="/data-penduduk/import"
-              message="Import database mengganti semua data saat ini dengan isi file backup. Lanjutkan?"
+              message="Import file mengganti semua data saat ini dengan isi file (Excel master atau backup database). Lanjutkan?"
             >
               <label className="btn file-btn">
-                Import database
-                <input type="file" name="backup" accept=".sql" required />
+                Import file
+                <input type="file" name="backup" accept=".xlsx,.sql" required />
               </label>
             </ConfirmForm>
           )}

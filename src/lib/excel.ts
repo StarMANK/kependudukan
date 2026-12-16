@@ -5,7 +5,7 @@ import * as db from "./db.ts";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
-const MASTER_PATH = path.join(DATA_DIR, "DATA PENDUDUK DESA MASARAN.xlsx");
+export const MASTER_PATH = path.join(DATA_DIR, "DATA PENDUDUK DESA MASARAN.xlsx");
 const MASTER_SHEET = "DATA BASE PUSKESMAS";
 const POSYANDU_SHEETS = ["sm 1", "SM 2", "sm 3", "SM 5", "SM 6", "SM 7", "SM 8",
   "SM 9", "SM 10", "SM 11"];
@@ -207,14 +207,24 @@ function isLockedErr(err: unknown): boolean {
 
 // ---------------------------------------------------------------- import
 
-export async function importMaster(wipe = false): Promise<Record<string, unknown>> {
-  if (masterMissing()) {
+export async function importMaster(
+  wipe = false,
+  // exceljs declares its own structural `Buffer extends ArrayBuffer`;
+  // node's Buffer satisfies it, and this avoids the @types/node clash.
+  buf?: ArrayBuffer
+): Promise<Record<string, unknown>> {
+  if (!buf && masterMissing()) {
     throw new Error(
       "File Excel master belum ada. Salin 'DATA PENDUDUK DESA MASARAN.xlsx' ke folder data/ lalu klik Re-import master."
     );
   }
   return serialise(async () => {
-    const wb = await loadWb(MASTER_PATH);
+    const wb = new ExcelJS.Workbook();
+    if (buf) {
+      await wb.xlsx.load(buf);
+    } else {
+      await wb.xlsx.readFile(MASTER_PATH);
+    }
     if (wipe) db.db().exec("DELETE FROM residents");
 
     let imported = 0;
