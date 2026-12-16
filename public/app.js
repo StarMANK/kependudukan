@@ -12,7 +12,8 @@
   }
 
   // ---------------------------------------------------------------- fetch bar
-  var input = document.getElementById("q-resident");
+  // form pages use #q-resident; the hub page (Aksi Kependudukan) uses #q
+  var input = document.getElementById("q-resident") || document.getElementById("q");
   var list = document.getElementById("resident-list");
   var toggle = document.getElementById("manual-toggle");
   if (!input || !list) return;
