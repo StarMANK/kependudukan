@@ -345,6 +345,8 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
 }
 .badge-ok { color: var(--success); border: 1px solid var(--success); }
 .badge-warn { color: var(--warning); border: 1px solid var(--warning); }
+/* status badge sits under the KK/RT line instead of crowding it */
+.cell-badge { display: block; margin-top: 4px; }
 
 .muted { color: var(--muted); }
 

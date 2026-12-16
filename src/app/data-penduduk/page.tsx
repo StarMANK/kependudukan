@@ -92,7 +92,7 @@ export default async function DataPendudukPage({
       <div className="table-wrap">
         <table className="table">
           <thead>
-            <tr><th>NIK</th><th>Nama</th><th>No. KK</th><th>Alamat RT</th><th>Status</th><th></th></tr>
+            <tr><th>NIK</th><th>Nama</th><th>KK · RT · Status</th><th></th></tr>
           </thead>
           <tbody>
             {list.rows.length ? list.rows.map((r) => (
@@ -100,15 +100,17 @@ export default async function DataPendudukPage({
                 <td className="card-head" data-label="Nama">{cleanId(r["nama"])}</td>
                 <td data-label="NIK" className="mono">{cleanId(r["nik"])}</td>
                 <td data-label="Meta" className="cell-meta">
-                  No. KK {cleanId(r["no_kk"]) || "—"} · RT {String(r["alamat_rt"] || "—")}{" "}
-                  {r["status"] === "PINDAH"
-                    ? <span className="badge badge-warn">PINDAH</span>
-                    : <span className="badge badge-ok">AKTIF</span>}
+                  No. KK {cleanId(r["no_kk"]) || "—"} · RT {String(r["alamat_rt"] || "—")}
+                  <span className="cell-badge">
+                    {r["status"] === "PINDAH"
+                      ? <span className="badge badge-warn">PINDAH</span>
+                      : <span className="badge badge-ok">AKTIF</span>}
+                  </span>
                 </td>
                 <td data-label="Aksi"><Link className="btn btn-sm" href={`/data-penduduk/${r["nik"]}`}>Edit</Link></td>
               </tr>
             )) : (
-              <tr><td colSpan={6} className="muted">Belum ada data — jalankan Re-import master.</td></tr>
+              <tr><td colSpan={4} className="muted">Belum ada data — jalankan Re-import master.</td></tr>
             )}
           </tbody>
         </table>
