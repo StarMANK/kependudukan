@@ -157,12 +157,8 @@ h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 10px; }
   font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   color: var(--muted); font-weight: 700;
 }
-.pipe-value {
-  font-family: var(--serif); font-size: 34px; font-weight: 700;
-  line-height: 1; font-variant-numeric: tabular-nums; color: var(--primary);
-}
-.pipe-node.is-pending .pipe-value { color: var(--warning); }
-.pipe-sub { font-size: 12px; color: var(--muted); }
+.pipe-status { font-size: 13.5px; line-height: 1.4; color: var(--fg); font-variant-numeric: tabular-nums; }
+.pipe-node.is-pending .pipe-status { color: var(--warning); font-weight: 600; }
 .pipe-arrow { align-self: center; color: var(--muted); font-size: 18px; padding: 0 2px; }
 
 /* ---------------------------------------------------------------- quick launch */
@@ -499,7 +495,6 @@ input[type="checkbox"] { width: auto; min-height: 0; margin: 0; accent-color: va
     -webkit-overflow-scrolling: touch;
   }
   .pipe-node { flex: 0 0 auto; min-width: 128px; scroll-snap-align: start; }
-  .pipe-value { font-size: 26px; }
   .pipeline { position: relative; }
   .pipeline::after {
     content: ""; position: absolute; right: 0; top: 46px; bottom: 24px; width: 28px;

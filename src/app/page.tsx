@@ -47,26 +47,22 @@ export default async function HomePage({
         <ol className="pipeline-steps">
           <li className="pipe-node">
             <span className="pipe-label">Formulir</span>
-            <span className="pipe-value" data-count="sub-total">{subTotal}</span>
-            <span className="pipe-sub">submission tersimpan</span>
+            <span className="pipe-status">{subTotal} submission tersimpan</span>
           </li>
           <li className="pipe-arrow" aria-hidden="true">→</li>
           <li className="pipe-node">
             <span className="pipe-label">SQLite</span>
-            <span className="pipe-value" data-count="residents">{String(counts["residents"])}</span>
-            <span className="pipe-sub">penduduk terdaftar</span>
+            <span className="pipe-status">{String(counts["residents"])} penduduk terdaftar</span>
           </li>
           <li className="pipe-arrow" aria-hidden="true">→</li>
           <li className={`pipe-node${pending ? " is-pending" : ""}`}>
             <span className="pipe-label">Excel</span>
-            <span className="pipe-value" data-count="pending">{pending}</span>
-            <span className="pipe-sub">{pending ? "menunggu sync" : "tersinkron · .bak aktif"}</span>
+            <span className="pipe-status">{pending ? `${pending} menunggu sync` : "tersinkron · .bak aktif"}</span>
           </li>
           <li className="pipe-arrow" aria-hidden="true">→</li>
           <li className="pipe-node">
             <span className="pipe-label">Surat</span>
-            <span className="pipe-value" data-count="suk">{String(counts["suk"])}</span>
-            <span className="pipe-sub">surat keterangan dibuat</span>
+            <span className="pipe-status">{String(counts["suk"])} surat keterangan dibuat</span>
           </li>
         </ol>
       </section>
