@@ -267,6 +267,7 @@ async function submitSuk(data: Record<string, string>, tanggal: string, resident
     keperluan: data["keperluan"] ?? "",
     berlaku_mulai: data["berlaku_mulai"] ?? "",
     keterangan_lain: data["keterangan_lain"] ?? "",
+    nomor: data["nomor"] ?? "",
   };
   const subId = db.insertSubmission("suk", tanggal, nik, payload);
   db.addActivity(username, "suk-submit", `Surat keterangan — ${payload["nama"]} (NIK ${payload["nik"]})`);

@@ -61,7 +61,8 @@ export function skumMapping(subRow: Row, resident?: Row): { ordinal: number; nom
     "SELECT COUNT(*) AS n FROM submissions WHERE kategori='suk' " +
     "AND substr(tanggal,1,4)=? AND id<=?"
   ).get(String(year), Number(subRow["id"])) as { n: number }).n;
-  const nomor = `500.6.51/${ordinal}/${month}.${year}`;
+  const manualNomor = (payload["nomor"] as string) || "";
+  const nomor = manualNomor || `500.6.51/${ordinal}/${month}.${year}`;
   const rt = (payload["rt"] as string) || r(resident, "rt", "");
   const rw = (payload["rw"] as string) || r(resident, "rw", "");
   const dk = r(resident, "alamat_rt");

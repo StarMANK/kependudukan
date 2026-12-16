@@ -409,6 +409,9 @@ function SukFields() {
       <fieldset>
         <legend>Isi surat</legend>
         <div className="grid2">
+          <label>Nomor surat
+            <input name="nomor" defaultValue="" placeholder="mis. 500.6.51/1/12.2026" />
+          </label>
           <label>Keperluan
             <input name="keperluan" defaultValue="" placeholder="mis. Keterangan, Adat Istiadat" />
           </label>
