@@ -17,6 +17,18 @@
   var toggle = document.getElementById("manual-toggle");
   if (!input || !list) return;
 
+  // server picked a resident (?nik= / ?q=): prefill the form with database data
+  var pickedNik = new URLSearchParams(location.search).get("nik");
+  if (pickedNik) {
+    fetch("/api/residents?q=" + encodeURIComponent(pickedNik))
+      .then(function (res) { return res.json(); })
+      .then(function (items) {
+        var r = items.filter(function (x) { return x.nik === pickedNik; })[0];
+        if (r) fill(document, r);
+      })
+      .catch(function () { /* leave form empty */ });
+  }
+
   var timer = null;
   var active = -1;
 
@@ -42,10 +54,21 @@
       var el = f.querySelector('[name="' + name + '"]');
       if (el) el.value = r[map[name]] || "";
     });
+    // master import keeps RT in alamat_rt; fall back so the form is not empty
+    var rtEl = f.querySelector('[name="rt"]');
+    if (rtEl && !rtEl.value && r.alamat_rt) rtEl.value = r.alamat_rt;
     var nik = f.querySelector('[name="nik"]');
     if (nik) nik.value = r.nik || "";
     close();
     input.value = r.nama + " (" + r.nik + ")";
+  }
+
+  // hub page (Aksi Kependudukan): picking a resident navigates to ?q=nik
+  var hubForm = document.getElementById("hub-search");
+  function hubPick(r) {
+    close();
+    input.value = r.nama + " (" + r.nik + ")";
+    location.href = "/kependudukan?q=" + encodeURIComponent(r.nik);
   }
 
   function render(items) {
@@ -69,7 +92,9 @@
       nikSpan.textContent = r.nik;
       btn.appendChild(nameSpan);
       btn.appendChild(nikSpan);
-      btn.addEventListener("click", function () { fill(document, r); });
+      btn.addEventListener("click", function () {
+        if (hubForm) hubPick(r); else fill(document, r);
+      });
       li.appendChild(btn);
       list.appendChild(li);
     });

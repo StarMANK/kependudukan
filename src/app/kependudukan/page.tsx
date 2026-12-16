@@ -33,9 +33,22 @@ export default async function KependudukanPage({
       </header>
 
       <div className="toolbar">
-        <form method="get" className="search-form" role="search">
+        <form method="get" className="search-form fetch-form" role="search" id="hub-search">
           <label htmlFor="q" className="visually-hidden">Cari penduduk</label>
-          <input id="q" name="q" type="search" defaultValue={q} placeholder="Cari NIK atau nama…" />
+          <div className="fetch-input">
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Cari NIK atau nama…"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="resident-list"
+            />
+            <ul id="resident-list" className="resident-list" role="listbox" hidden />
+          </div>
           <button className="btn" type="submit">Cari</button>
         </form>
       </div>
@@ -49,6 +62,24 @@ export default async function KependudukanPage({
               {resident["no_kk"] ? ` · KK ${resident["no_kk"] as string}` : ""}
             </span>
           </div>
+          <form method="get" className="hub-prefill" aria-label="Isi otomatis dari database">
+            <input type="hidden" name="nik" value={resident["nik"] as string} />
+            <div className="grid2">
+              <label>Nama
+                <input name="nama" defaultValue={resident["nama"] as string} />
+              </label>
+              <label>NIK
+                <input name="nik_view" defaultValue={resident["nik"] as string} readOnly />
+              </label>
+              <label>RT
+                <input name="rt" defaultValue={(resident["rt"] as string) || ""} />
+              </label>
+              <label>RW
+                <input name="rw" defaultValue={(resident["rw"] as string) || ""} />
+              </label>
+            </div>
+            <p className="fetch-hint">Data di atas berasal dari database. Buka formulir aksi untuk melanjutkannya — isian ini ikut terbawa.</p>
+          </form>
           <div className="hub-actions">
             <Link className="quick-card" href={`/kependudukan/surat-keterangan-umum?nik=${enc(resident["nik"])}`}>
               <strong>Buat Surat Keterangan</strong>
